@@ -1,90 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
 generator client {
   provider = "prisma-client-js"
-  // JANGAN LUPA: Tambahkan output path ini jika Anda menggunakan alias @generated/prisma
-  // output = "../generated/prisma" 
 }
 
 datasource db {
-  provider = "postgresql" // Ganti sesuai DB yang Anda gunakan (misalnya: "mysql", "sqlite")
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-// ----------------------------------------------------
-// MODEL YANG HILANG: Hotel
-// Ini adalah definisi model 'Hotel' yang diperlukan oleh impor Anda.
-// ----------------------------------------------------
-model Hotel {
-  id          String   @id @default(uuid())
-  // ... (Field lainnya)
-  updatedAt   DateTime @updatedAt
-  
-  rooms       Room[]
-  bookings    Booking[]
-  
-  // PERBAIKAN: Hapus @map dari field relasi 'amenities'
-  amenities HotelAmenity[] // Hapus @map("hotel_amenities_relation")
-  
-  @@map("hotels")
+
+model User {
+  username String @id @db.VarChar(100)
+  password String @db.VarChar(100)
+  name String @db.VarChar(100)
+  token String? @db.VarChar(100)
+
+  contacts Contact[]
+
+  @@map("users")
 }
 
-// ... (Model Amenity)
+model Contact {
+  id Int @id @default(autoincrement())
+  first_name String @db.VarChar(100)
+  last_name String? @db.VarChar(100)
+  email String? @db.VarChar(100)
+  phone String? @db.VarChar(20)
+  username String @db.VarChar(100)
 
-model Amenity {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  
-  // PERBAIKAN: Hapus @map dari field relasi 'hotels'
-  hotels    HotelAmenity[] // Hapus @map("amenity_hotels_relation")
+  user User @relation(fields: [username], references: [username])
+  addresses Address[]
 
-  @@map("amenities")
+  @@map("contacts")
 }
 
-// ----------------------------------------------------
-// MODEL BARU: HotelAmenity (Tabel Perantara / Many-to-Many)
-// PASTIKAN NAMA MODEL DIMULAI DENGAN HURUF BESAR: HotelAmenity
-// ----------------------------------------------------
-model HotelAmenity { 
-  hotelId   String
-  amenityId String
-  
-  // Relasi ke Hotel
-  hotel     Hotel    @relation(fields: [hotelId], references: [id])
-  
-  // Relasi ke Amenity
-  amenity   Amenity  @relation(fields: [amenityId], references: [id])
-  
-  @@id([hotelId, amenityId]) 
-  @@map("hotel_amenities")
-}
+model Address {
+  id Int @id @default(autoincrement())
+  street String? @db.VarChar(255)
+  city String? @db.VarChar(100)
+  province String? @db.VarChar(100)
+  country String @db.VarChar(100)
+  postal_code String @db.VarChar(10)
+  contact_id Int
 
-// Tambahkan model Room sebagai contoh relasi
-model Room {
-  id        String   @id @default(uuid())
-  number    Int
-  type      String
-  price     Decimal
-  
-  // Foreign Key ke Hotel
-  hotelId   String
-  hotel     Hotel    @relation(fields: [hotelId], references: [id])
-  
-  @@unique([hotelId, number]) // Nomor kamar unik per hotel
-  @@map("rooms")
-}
+  contact Contact @relation(fields: [contact_id], references: [id])
 
-model Booking {
-  id        String    @id @default(uuid())
-  checkIn   DateTime
-  checkOut  DateTime
-  totalCost Decimal
-  
-  // Foreign Key ke Hotel
-  hotelId   String
-  hotel     Hotel     @relation(fields: [hotelId], references: [id])
-
-  // Anda juga perlu relasi ke model User/Client di sini
-  // userId    String
-  // user      User      @relation(fields: [userId], references: [id])
-  
-  @@map("bookings")
+  @@map("addresses")
 }

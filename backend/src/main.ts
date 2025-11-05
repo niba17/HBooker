@@ -1,25 +1,21 @@
-import { NestFactory } from "@nestjs/core";
-import { AppModule } from "./app.module";
+// backend\src\main.ts
 
-/**
- * Fungsi bootstrap untuk memulai aplikasi NestJS.
- * Fungsi ini adalah titik masuk utama (entry point) aplikasi.
- */
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
+// 💡 TAMBAHKAN import untuk LoggerService
+import { LoggerService } from '@nestjs/common';
+
 async function bootstrap() {
-  // Membuat instance aplikasi NestJS
   const app = await NestFactory.create(AppModule);
 
-  // Mengaktifkan fitur CORS untuk memungkinkan akses dari frontend
-  app.enableCors();
+  // 💡 PERBAIKAN: Secara eksplisit tentukan tipe LoggerService
+  const logger: LoggerService = app.get(WINSTON_MODULE_NEST_PROVIDER);
+  app.useLogger(logger);
 
-  // Menjalankan aplikasi pada port 3000 (port standar NestJS)
-  const PORT = process.env.PORT || 3000;
-  await app.listen(PORT);
-
-  console.log(`Aplikasi NestJS berjalan di: http://localhost:${PORT}`);
+  // Menggunakan port dari .env atau default 3000
+  await app.listen(process.env.PORT ?? 3000);
 }
 
-// Memanggil fungsi bootstrap
-bootstrap().catch((err) => {
-  console.error("Gagal memulai aplikasi:", err);
-});
+// PERBAIKAN sebelumnya untuk no-floating-promises
+void bootstrap();
