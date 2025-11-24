@@ -1,12 +1,13 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { Logger } from 'winston';
-import { Inject } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 
-export class PrismaService extends PrismaClient<
-  Prisma.PrismaClientOptions,
-  string
-> {
+@Injectable()
+export class PrismaService
+  extends PrismaClient<Prisma.PrismaClientOptions, string>
+  implements OnModuleInit
+{
   constructor(
     @Inject(WINSTON_MODULE_NEST_PROVIDER) private readonly logger: Logger,
   ) {
@@ -20,7 +21,30 @@ export class PrismaService extends PrismaClient<
           emit: 'event',
           level: 'warn',
         },
+        {
+          emit: 'event',
+          level: 'error',
+        },
+        {
+          emit: 'event',
+          level: 'query',
+        },
       ],
+    });
+  }
+
+  onModuleInit() {
+    this.$on('info', (e) => {
+      this.logger.info(e);
+    });
+    this.$on('warn', (e) => {
+      this.logger.warn(e);
+    });
+    this.$on('error', (e) => {
+      this.logger.error(e);
+    });
+    this.$on('query', (e) => {
+      this.logger.info(e);
     });
   }
 }
